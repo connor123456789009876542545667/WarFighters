@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Freeform Website Maker PRO (Drag + Resize)</title>
+  <style>
+    :root{
+      --bg:#0b0d12;
+      --panel:#121625;
+      --text:#e8ecff;
+      --muted:#a9b1d6;
+      --accent:#7aa2f7;
+      --border:rgba(255,255,255,.10);
+      --shadow:0 18px 60px rgba(0,0,0,.42);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(122,162,247,.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(158,206,106,.12), transparent 45%),
+        radial-gradient(900px 600px at 40% 90%, rgba(247,118,142,.10), transparent 52%),
+        var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,13,18,.74);
+      border-bottom:1px solid var(--border);
+    }
+    .topbar{
+      max-width:1400px; margin:0 auto;
+      padding:12px 14px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .brand{display:flex; align-items:center; gap:10px}
+    .dot{
+      width:12px; height:12px; border-radius:50%;
+      background: linear-gradient(135deg, #7aa2f7, #bb9af7);
+      box-shadow: 0 0 18px rgba(122,162,247,.45);
+    }
+    .brandTitle{font-weight:900; font-size:14px}
+    .brandSub{font-size:12px; color:var(--muted); font-weight:520}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    button{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding:10px 12px;
+      border-radius: 13px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease, opacity .15s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+      font-weight:800;
+      user-select:none;
+    }
+    button:hover{transform: translateY(-1px); border-color: rgba(122,162,247,.45)}
+    button:disabled{opacity:.45; cursor:not-allowed}
+    .primary{
+      background: linear-gradient(180deg, rgba(122,162,247,.30), rgba(122,162,247,.16));
+      border-color: rgba(122,162,247,.55);
+    }
+    .danger{
+      background: linear-gradient(180deg, rgba(247,118,142,.24), rgba(247,118,142,.12));
+      border-color: rgba(247,118,142,.55);
+    }
+    .ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+
+    main{
+      max-width:1400px; margin:0 auto;
+      padding:14px;
+      display:grid;
+      grid-template-columns: 440px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 1100px){
+      main{grid-template-columns: 1fr}
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .ph{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      background: rgba(18,22,37,.35);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .ph h2{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+    }
+    .pb{padding:14px}
+
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    input, select, textarea{
+      width:100%;
+      background: rgba(10,12,18,.55);
+      color: var(--text);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 10px;
+      outline:none;
+      font-family: inherit;
+    }
+    textarea{min-height:92px; resize:vertical}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .row > *{flex:1}
+    .small{font-size:12px; color:var(--muted); line-height:1.35}
+    .divider{height:1px; background:var(--border); margin:12px 0}
+    .tag{
+      font-size:11px; color:var(--muted);
+      border:1px solid var(--border);
+      padding:4px 8px; border-radius:999px;
+      background: rgba(255,255,255,.03);
+      font-family: var(--mono);
+    }
+
+    /* Canvas */
+    .canvasHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      background: rgba(18,22,37,.35);
+      gap:10px;
+    }
+    .canvasHeader .hint{font-size:12px; color:var(--muted)}
+    .canvasWrap{
+      padding:14px;
+      background: rgba(0,0,0,.08);
+      display:flex; justify-content:center;
+    }
+    .canvas{
+      width: 1100px;
+      height: calc(100vh - 230px);
+      max-height: 820px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 18px 70px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+      user-select:none;
+    }
+    .gridOn{
+      background-image:
+        linear-gradient(to right, rgba(0,0,0,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0,0,0,.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Elements */
+    .item{
+      position:absolute;
+      border:1px solid transparent;
+      border-radius: 12px;
+      padding: 8px;
+      cursor: move;
+    }
+    .item.selected{
+      border-color: rgba(37,99,235,.55);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .item img{width:100%; height:100%; object-fit:cover; border-radius: 10px; display:block}
+    .item .text{
+      width:100%; height:100%;
+      color:#0b1220;
+      font-size: 28px;
+      line-height:1.15;
+      font-weight:900;
+      white-space:pre-wrap;
+      overflow:hidden;
+    }
+    .item .btn{
+      width:100%; height:100%;
+      display:flex; align-items:center; justify-content:center;
+      border-radius: 999px;
+      border: 2px solid #2563eb;
+      background: #2563eb;
+      color: #fff;
+      font-weight:900;
+      font-size:18px;
+      text-decoration:none;
+      pointer-events:none;
+    }
+    .item .shape{
+      width:100%; height:100%;
+      border-radius: 14px;
+      background: rgba(37,99,235,.18);
+      border: 2px solid rgba(37,99,235,.45);
+    }
+    .item .line{
+      width:100%; height:100%;
+      border-top: 3px solid rgba(17,24,39,.25);
+      transform: translateY(50%);
+    }
+    .item iframe{
+      width:100%; height:100%;
+      border:0;
+      border-radius: 12px;
+      pointer-events:none;
+      background:#000;
+    }
+    .item .bgblock{
+      width:100%; height:100%;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.12);
+    }
+
+    /* Resize handles */
+    .handle{
+      position:absolute;
+      width:10px; height:10px;
+      background: #fff;
+      border: 2px solid rgba(37,99,235,.85);
+      border-radius: 3px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.25);
+      z-index:9999;
+    }
+    .h-nw{left:-6px; top:-6px; cursor:nwse-resize}
+    .h-ne{right:-6px; top:-6px; cursor:nesw-resize}
+    .h-sw{left:-6px; bottom:-6px; cursor:nesw-resize}
+    .h-se{right:-6px; bottom:-6px; cursor:nwse-resize}
+
+    .kbd{
+      font-family: var(--mono);
+      font-size:11px;
+      padding:2px 6px;
+      border:1px solid rgba(0,0,0,.15);
+      border-radius:8px;
+      background: rgba(255,255,255,.6);
+      color: #111827;
+    }
+    .warn{
+      border:1px solid rgba(247,118,142,.35);
+      background: rgba(247,118,142,.08);
+      border-radius: 14px;
+      padding:10px;
+      font-size:12px;
+      color: rgba(255,255,255,.88);
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <div class="brandTitle">Freeform Website Maker PRO</div>
+        <div class="brandSub">Fixed typing • Add more elements • Move + Resize anything • Export HTML</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnHelp" class="ghost" title="Help">Help</button>
+      <button id="btnUndo" class="ghost">Undo</button>
+      <button id="btnRedo" class="ghost">Redo</button>
+      <button id="btnExport" class="primary">Export HTML</button>
+      <button id="btnReset" class="danger">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="ph">
+      <h2>Tools</h2>
+      <span class="tag">Drag • Resize • Edit</span>
+    </div>
+    <div class="pb">
+      <div class="small">
+        Click an element to select. Drag to move. Resize with corners.
+        Double-click text to edit directly on canvas.
+        Delete with <span class="kbd">Del</span>. Duplicate with <span class="kbd">Ctrl</span>+<span class="kbd">D</span>.
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="small" style="font-weight:900; color:#fff; opacity:.9">Add elements</div>
+      <div class="row" style="margin-top:10px;">
+        <button id="addHeading" class="primary">+ Heading</button>
+        <button id="addParagraph">+ Paragraph</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="addText" class="primary">+ Text Box</button>
+        <button id="addButton">+ Button</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="addImage" class="primary">+ Image (upload)</button>
+        <button id="addVideo">+ Video (embed)</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="addShape">+ Shape</button>
+        <button id="addDivider">+ Divider</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="addIcon">+ Icon/Emoji</button>
+        <button id="addBgBlock">+ Background Block</button>
+      </div>
+
+      <input id="imagePicker" type="file" accept="image/*" style="display:none" />
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div>
+          <label>Canvas width</label>
+          <input id="canvasW" type="number" min="320" max="2400" value="1100"/>
+        </div>
+        <div>
+          <label>Canvas height</label>
+          <input id="canvasH" type="number" min="320" max="2400" value="820"/>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Background</label>
+          <input id="bg" type="color" value="#ffffff"/>
+        </div>
+        <div>
+          <label>Snap grid</label>
+          <select id="snap">
+            <option value="on" selected>On (20px)</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="ph" style="padding:10px 0; border:0; background:transparent">
+        <h2 style="margin:0; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em;">Selected</h2>
+      </div>
+
+      <div id="selectedPanel" class="small">No selection.</div>
+
+      <div class="divider"></div>
+      <div class="warn">
+        If images stop saving, your browser storage is full (base64). Use smaller images or fewer.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="canvasHeader">
+      <div>
+        <div style="font-weight:950">Canvas</div>
+        <div class="hint">Hold <span class="kbd">Shift</span> while resizing images to keep aspect ratio</div>
+      </div>
+      <div class="row" style="gap:8px; justify-content:flex-end;">
+        <button id="bringFront" class="ghost">Bring Front</button>
+        <button id="sendBack" class="ghost">Send Back</button>
+      </div>
+    </div>
+    <div class="canvasWrap">
+      <div id="canvas" class="canvas gridOn" aria-label="canvas"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const STORAGE_KEY = "freeform-maker:pro:v2";
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    canvas: { w: 1100, h: 820, bg: "#ffffff", snap: true },
+    items: [],
+    selectedId: null,
+    history: { stack: [], index: -1, max: 80 }
+  };
+
+  const canvasEl = $("canvas");
+  const selectedPanel = $("selectedPanel");
+  const imagePicker = $("imagePicker");
+
+  function uid(){ return Math.random().toString(36).slice(2, 10); }
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function snap(v){ return state.canvas.snap ? Math.round(v / 20) * 20 : v; }
+
+  function persist(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch{}
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data?.canvas || !Array.isArray(data.items)) return false;
+      state.canvas = data.canvas;
+      state.items = data.items;
+      state.selectedId = data.selectedId ?? null;
+      state.history = data.history ?? state.history;
+      return true;
+    }catch{ return false; }
+  }
+
+  async function fileToDataURL(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ----- History -----
+  function pushHistory(){
+    const snapStr = JSON.stringify({ canvas: state.canvas, items: state.items, selectedId: state.selectedId });
+    const h = state.history;
+    if (h.index >= 0 && h.stack[h.index] === snapStr) return;
+    h.stack = h.stack.slice(0, h.index + 1);
+    h.stack.push(snapStr);
+    if (h.stack.length > h.max) h.stack.shift();
+    h.index = h.stack.length - 1;
+    updateUndoRedo();
+    persist();
+  }
+  function applyHistory(dir){
+    const h = state.history;
+    const next = h.index + dir;
+    if (next < 0 || next >= h.stack.length) return;
+    h.index = next;
+    const snapObj = JSON.parse(h.stack[h.index]);
+    state.canvas = snapObj.canvas;
+    state.items = snapObj.items;
+    state.selectedId = snapObj.selectedId;
+    updateUndoRedo();
+    render();
+    persist();
+  }
+  function updateUndoRedo(){
+    $("btnUndo").disabled = state.history.index <= 0;
+    $("btnRedo").disabled = state.history.index >= state.history.stack.length - 1;
+  }
+
+  // ----- Items -----
+  function getSelected(){ return state.items.find(i => i.id === state.selectedId) || null; }
+
+  function addItem(type, extra={}){
+    const base = {
+      id: uid(),
+      type,
+      x: snap(80),
+      y: snap(80),
+      w: snap(420),
+      h: snap(140),
+      z: state.items.length ? Math.max(...state.items.map(i=>i.z||0)) + 1 : 1,
+      ...extra
+    };
+
+    if (type === "text"){
+      base.text = extra.text ?? "Double-click to edit";
+      base.color = extra.color ?? "#0b1220";
+      base.fontSize = extra.fontSize ?? 42;
+      base.fontWeight = extra.fontWeight ?? 900;
+      base.align = extra.align ?? "left";
+    }
+    if (type === "button"){
+      base.w = snap(extra.w ?? 220);
+      base.h = snap(extra.h ?? 70);
+      base.label = extra.label ?? "Click me";
+      base.bg = extra.bg ?? "#2563eb";
+      base.fg = extra.fg ?? "#ffffff";
+      base.border = extra.border ?? "#2563eb";
+      base.radius = extra.radius ?? 999;
+      base.href = extra.href ?? "#";
+      base.fontSize = extra.fontSize ?? 18;
+    }
+    if (type === "shape"){
+      base.w = snap(extra.w ?? 320);
+      base.h = snap(extra.h ?? 220);
+      base.fill = extra.fill ?? "rgba(37,99,235,.18)";
+      base.stroke = extra.stroke ?? "rgba(37,99,235,.45)";
+      base.radius = extra.radius ?? 18;
+      base.strokeW = extra.strokeW ?? 2;
+    }
+    if (type === "image"){
+      base.w = snap(extra.w ?? 340);
+      base.h = snap(extra.h ?? 240);
+      base.src = extra.src ?? "";
+      base.fit = extra.fit ?? "cover";
+      base.radius = extra.radius ?? 14;
+    }
+    if (type === "line"){
+      base.w = snap(extra.w ?? 520);
+      base.h = snap(extra.h ?? 20);
+      base.thickness = extra.thickness ?? 3;
+      base.color = extra.color ?? "rgba(17,24,39,.25)";
+    }
+    if (type === "iframe"){
+      base.w = snap(extra.w ?? 520);
+      base.h = snap(extra.h ?? 320);
+      base.src = extra.src ?? "https://www.youtube.com/embed/dQw4w9WgXcQ";
+      base.radius = extra.radius ?? 14;
+    }
+    if (type === "bgblock"){
+      base.w = snap(extra.w ?? 520);
+      base.h = snap(extra.h ?? 320);
+      base.fill = extra.fill ?? "rgba(37,99,235,.10)";
+      base.stroke = extra.stroke ?? "rgba(17,24,39,.10)";
+      base.radius = extra.radius ?? 18;
+    }
+
+    state.items.push(base);
+    state.selectedId = base.id;
+    pushHistory();
+    render();
+  }
+  
+$("btnHelp").onclick = () => {
+  window.open("https://pornhub.com/", "_blank", "noopener,noreferrer");
+};
+
+  function deleteSelected(){
+    const idx = state.items.findIndex(i => i.id === state.selectedId);
+    if (idx < 0) return;
+    state.items.splice(idx, 1);
+    state.selectedId = state.items.at(-1)?.id ?? null;
+    pushHistory();
+    render();
+  }
+  function duplicateSelected(){
+    const it = getSelected();
+    if (!it) return;
+    const copy = structuredClone(it);
+    copy.id = uid();
+    copy.x = snap(copy.x + 20);
+    copy.y = snap(copy.y + 20);
+    copy.z = Math.max(...state.items.map(i=>i.z||0)) + 1;
+    state.items.push(copy);
+    state.selectedId = copy.id;
+    pushHistory();
+    render();
+  }
+  function bringFront(){
+    const it = getSelected();
+    if (!it) return;
+    it.z = Math.max(...state.items.map(i=>i.z||0)) + 1;
+    pushHistory();
+    render();
+  }
+  function sendBack(){
+    const it = getSelected();
+    if (!it) return;
+    it.z = Math.min(...state.items.map(i=>i.z||0)) - 1;
+    pushHistory();
+    render();
+  }
+
+  // ----- Render helpers (no re-render on each keypress) -----
+  function updateItemDom(id){
+    const it = state.items.find(x=>x.id===id);
+    if (!it) return;
+    const node = canvasEl.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+    if (!node) return;
+
+    node.style.left = it.x + "px";
+    node.style.top = it.y + "px";
+    node.style.width = it.w + "px";
+    node.style.height = it.h + "px";
+    node.style.zIndex = String(it.z||0);
+
+    if (it.type === "text"){
+      const t = node.querySelector(".text");
+      if (t){
+        t.textContent = it.text ?? "";
+        t.style.color = it.color ?? "#0b1220";
+        t.style.fontSize = (it.fontSize ?? 34) + "px";
+        t.style.fontWeight = String(it.fontWeight ?? 900);
+        t.style.textAlign = it.align ?? "left";
+      }
+    }
+    if (it.type === "image"){
+      const img = node.querySelector("img");
+      if (img){
+        img.src = it.src || "";
+        img.style.objectFit = it.fit || "cover";
+        img.style.borderRadius = (it.radius ?? 14) + "px";
+      }
+    }
+    if (it.type === "button"){
+      const a = node.querySelector(".btn");
+      if (a){
+        a.textContent = it.label || "Button";
+        a.href = it.href || "#";
+        a.style.background = it.bg || "#2563eb";
+        a.style.color = it.fg || "#fff";
+        a.style.borderColor = it.border || "#2563eb";
+        a.style.borderRadius = (it.radius ?? 999) + "px";
+        a.style.fontSize = (it.fontSize ?? 18) + "px";
+      }
+    }
+    if (it.type === "shape"){
+      const s = node.querySelector(".shape");
+      if (s){
+        s.style.background = it.fill ?? "rgba(37,99,235,.18)";
+        s.style.borderColor = it.stroke ?? "rgba(37,99,235,.45)";
+        s.style.borderWidth = (it.strokeW ?? 2) + "px";
+        s.style.borderRadius = (it.radius ?? 18) + "px";
+      }
+    }
+    if (it.type === "line"){
+      const l = node.querySelector(".line");
+      if (l){
+        l.style.borderTopWidth = (it.thickness ?? 3) + "px";
+        l.style.borderTopColor = it.color ?? "rgba(17,24,39,.25)";
+      }
+    }
+    if (it.type === "iframe"){
+      const f = node.querySelector("iframe");
+      if (f){
+        f.src = it.src ?? "";
+        f.style.borderRadius = (it.radius ?? 14) + "px";
+      }
+    }
+    if (it.type === "bgblock"){
+      const b = node.querySelector(".bgblock");
+      if (b){
+        b.style.background = it.fill ?? "rgba(37,99,235,.10)";
+        b.style.borderColor = it.stroke ?? "rgba(17,24,39,.10)";
+        b.style.borderRadius = (it.radius ?? 18) + "px";
+      }
+    }
+  }
+
+  // ----- Render -----
+  function clearCanvas(){ while(canvasEl.firstChild) canvasEl.removeChild(canvasEl.firstChild); }
+
+  function render(){
+    // canvas props
+    canvasEl.style.width = state.canvas.w + "px";
+    canvasEl.style.height = state.canvas.h + "px";
+    canvasEl.style.background = state.canvas.bg;
+    canvasEl.classList.toggle("gridOn", state.canvas.snap);
+
+    clearCanvas();
+
+    const items = [...state.items].sort((a,b)=>(a.z||0)-(b.z||0));
+    for (const it of items){
+      const node = document.createElement("div");
+      node.className = "item" + (it.id === state.selectedId ? " selected" : "");
+      node.dataset.id = it.id;
+      node.style.left = it.x + "px";
+      node.style.top  = it.y + "px";
+      node.style.width  = it.w + "px";
+      node.style.height = it.h + "px";
+      node.style.zIndex = String(it.z||0);
+
+      node.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target.classList.contains("handle")) return;
+        select(it.id);
+        startDrag(e, it.id);
+      });
+
+      // Content
+      if (it.type === "image"){
+        node.style.padding = "0";
+        const img = document.createElement("img");
+        img.src = it.src || "";
+        img.style.objectFit = it.fit || "cover";
+        img.style.borderRadius = (it.radius ?? 14) + "px";
+        node.appendChild(img);
+      }
+
+      if (it.type === "text"){
+        const t = document.createElement("div");
+        t.className = "text";
+        t.textContent = it.text ?? "";
+        t.style.color = it.color ?? "#0b1220";
+        t.style.fontSize = (it.fontSize ?? 34) + "px";
+        t.style.fontWeight = String(it.fontWeight ?? 900);
+        t.style.textAlign = it.align ?? "left";
+        t.style.cursor = "text";
+        node.appendChild(t);
+
+        node.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          select(it.id);
+          enableInlineTextEdit(it.id);
+        });
+      }
+
+      if (it.type === "button"){
+        node.style.padding = "0";
+        const a = document.createElement("a");
+        a.className = "btn";
+        a.href = it.href || "#";
+        a.textContent = it.label || "Button";
+        a.style.background = it.bg || "#2563eb";
+        a.style.color = it.fg || "#fff";
+        a.style.borderColor = it.border || "#2563eb";
+        a.style.borderWidth = "2px";
+        a.style.borderStyle = "solid";
+        a.style.borderRadius = (it.radius ?? 999) + "px";
+        a.style.fontSize = (it.fontSize ?? 18) + "px";
+        a.style.pointerEvents = "none";
+        node.appendChild(a);
+      }
+
+      if (it.type === "shape"){
+        node.style.padding = "0";
+        const s = document.createElement("div");
+        s.className = "shape";
+        s.style.background = it.fill ?? "rgba(37,99,235,.18)";
+        s.style.borderColor = it.stroke ?? "rgba(37,99,235,.45)";
+        s.style.borderWidth = (it.strokeW ?? 2) + "px";
+        s.style.borderStyle = "solid";
+        s.style.borderRadius = (it.radius ?? 18) + "px";
+        node.appendChild(s);
+      }
+
+      if (it.type === "line"){
+        node.style.padding = "0";
+        const l = document.createElement("div");
+        l.className = "line";
+        l.style.borderTopWidth = (it.thickness ?? 3) + "px";
+        l.style.borderTopColor = it.color ?? "rgba(17,24,39,.25)";
+        node.appendChild(l);
+      }
+
+      if (it.type === "iframe"){
+        node.style.padding = "0";
+        const f = document.createElement("iframe");
+        f.src = it.src ?? "";
+        f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        f.allowFullscreen = true;
+        f.style.borderRadius = (it.radius ?? 14) + "px";
+        node.appendChild(f);
+      }
+
+      if (it.type === "bgblock"){
+        node.style.padding = "0";
+        const b = document.createElement("div");
+        b.className = "bgblock";
+        b.style.background = it.fill ?? "rgba(37,99,235,.10)";
+        b.style.borderColor = it.stroke ?? "rgba(17,24,39,.10)";
+        b.style.borderStyle = "solid";
+        b.style.borderWidth = "1px";
+        b.style.borderRadius = (it.radius ?? 18) + "px";
+        node.appendChild(b);
+      }
+
+      if (it.id === state.selectedId) addHandles(node, it.id);
+      canvasEl.appendChild(node);
+    }
+
+    renderSelectedPanel();
+    syncControls();
+  }
+
+  function select(id){
+    state.selectedId = id;
+    render();
+    persist();
+  }
+
+  function addHandles(node, id){
+    const corners = [
+      ["h-nw","nw"], ["h-ne","ne"], ["h-sw","sw"], ["h-se","se"]
+    ];
+    for (const [cls, dir] of corners){
+      const h = document.createElement("div");
+      h.className = "handle " + cls;
+      h.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        startResize(e, id, dir);
+      });
+      node.appendChild(h);
+    }
+  }
+
+  function enableInlineTextEdit(id){
+    const it = state.items.find(x=>x.id===id);
+    if (!it || it.type !== "text") return;
+    const node = canvasEl.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+    if (!node) return;
+    const t = node.querySelector(".text");
+    if (!t) return;
+
+    t.contentEditable = "true";
+    t.style.outline = "2px dashed rgba(37,99,235,.35)";
+    t.style.outlineOffset = "4px";
+    t.focus();
+
+    const done = () => {
+      t.contentEditable = "false";
+      t.style.outline = "none";
+      it.text = t.textContent ?? "";
+      pushHistory();
+      // keep panel in sync without stealing focus: re-render only after finishing edit
+      renderSelectedPanel();
+      persist();
+    };
+
+    const onKey = (e) => {
+      if (e.key === "Escape"){
+        e.preventDefault();
+        t.textContent = it.text ?? "";
+        done();
+      }
+      if ((e.key === "Enter" || e.key === "Tab") && (e.ctrlKey || e.metaKey)){
+        e.preventDefault();
+        done();
+      }
+    };
+
+    t.addEventListener("keydown", onKey);
+    t.addEventListener("blur", done, { once:true });
+  }
+
+  // ----- Drag/Resize engine -----
+  let drag = null;
+  function startDrag(e, id){
+    const it = state.items.find(x=>x.id===id);
+    if (!it) return;
+
+    drag = { kind:"move", id, startX:e.clientX, startY:e.clientY, origX:it.x, origY:it.y };
+
+    canvasEl.setPointerCapture(e.pointerId);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp, { once:true });
+  }
+
+  function startResize(e, id, dir){
+    const it = state.items.find(x=>x.id===id);
+    if (!it) return;
+
+    drag = {
+      kind:"resize", id, dir,
+      startX:e.clientX, startY:e.clientY,
+      ox:it.x, oy:it.y, ow:it.w, oh:it.h,
+      aspect: (it.type === "image" && it.w>0 && it.h>0) ? (it.w/it.h) : null
+    };
+
+    canvasEl.setPointerCapture(e.pointerId);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp, { once:true });
+  }
+
+  function onPointerMove(e){
+    if (!drag) return;
+    const it = state.items.find(x=>x.id===drag.id);
+    if (!it) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.kind === "move"){
+      it.x = clamp(snap(drag.origX + dx), 0, state.canvas.w - it.w);
+      it.y = clamp(snap(drag.origY + dy), 0, state.canvas.h - it.h);
+      updateItemDom(it.id);
+      return;
+    }
+
+    if (drag.kind === "resize"){
+      let x = drag.ox, y = drag.oy, w = drag.ow, h = drag.oh;
+      const dir = drag.dir;
+
+      const keepAspect = (drag.aspect && e.shiftKey);
+
+      if (dir.includes("e")) w = drag.ow + dx;
+      if (dir.includes("s")) h = drag.oh + dy;
+      if (dir.includes("w")) { w = drag.ow - dx; x = drag.ox + dx; }
+      if (dir.includes("n")) { h = drag.oh - dy; y = drag.oy + dy; }
+
+      if (keepAspect){
+        const a = drag.aspect;
+        if (Math.abs(dx) > Math.abs(dy)){
+          h = w / a;
+          if (dir.includes("n")) y = drag.oy + (drag.oh - h);
+        } else {
+          w = h * a;
+          if (dir.includes("w")) x = drag.ox + (drag.ow - w);
+        }
+      }
+
+      w = Math.max(40, w);
+      h = Math.max(30, h);
+
+      x = snap(x); y = snap(y); w = snap(w); h = snap(h);
+
+      x = clamp(x, 0, state.canvas.w - 10);
+      y = clamp(y, 0, state.canvas.h - 10);
+      w = clamp(w, 40, state.canvas.w - x);
+      h = clamp(h, 30, state.canvas.h - y);
+
+      it.x = x; it.y = y; it.w = w; it.h = h;
+
+      // easiest: update DOM by calling render (handles need to move too)
+      // but render would steal focus in panel; we only do DOM update here
+      updateItemDom(it.id);
+      const node = canvasEl.querySelector(`.item[data-id="${CSS.escape(it.id)}"]`);
+      if (node){
+        node.style.left = it.x+"px";
+        node.style.top = it.y+"px";
+        node.style.width = it.w+"px";
+        node.style.height = it.h+"px";
+      }
+      return;
+    }
+  }
+
+  function onPointerUp(){
+    if (!drag) return;
+    drag = null;
+    window.removeEventListener("pointermove", onPointerMove);
+    pushHistory();
+    // refresh selection panel values after drag/resize
+    renderSelectedPanel();
+    persist();
+  }
+
+  // ----- Selected panel (FIXED typing: NO full re-render on each keystroke) -----
+  function renderSelectedPanel(){
+    const it = getSelected();
+    if (!it){
+      selectedPanel.innerHTML = "No selection.";
+      return;
+    }
+
+    const common = `
+      <div class="row">
+        <div><label>X</label><input id="sx" type="number" value="${it.x}"></div>
+        <div><label>Y</label><input id="sy" type="number" value="${it.y}"></div>
+      </div>
+      <div class="row">
+        <div><label>W</label><input id="sw" type="number" value="${it.w}"></div>
+        <div><label>H</label><input id="sh" type="number" value="${it.h}"></div>
+      </div>
+      <div class="row">
+        <div><label>Layer (z)</label><input id="sz" type="number" value="${it.z||0}"></div>
+        <div><label>Type</label><input value="${it.type}" disabled></div>
+      </div>
+      <div class="row">
+        <button id="dup" class="ghost" type="button">Duplicate</button>
+        <button id="del" class="danger" type="button">Delete</button>
+      </div>
+    `;
+
+    let specific = "";
+
+    if (it.type === "text"){
+      specific = `
+        <label>Text</label>
+        <textarea id="ttext">${escapeHtml(it.text||"")}</textarea>
+        <div class="row">
+          <div><label>Color</label><input id="tcolor" type="color" value="${it.color||"#0b1220"}"></div>
+          <div><label>Align</label>
+            <select id="talign">
+              <option value="left" ${it.align==="left"?"selected":""}>Left</option>
+              <option value="center" ${it.align==="center"?"selected":""}>Center</option>
+              <option value="right" ${it.align==="right"?"selected":""}>Right</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Font size</label><input id="tsize" type="number" min="8" max="200" value="${it.fontSize||34}"></div>
+          <div><label>Weight</label><input id="tweight" type="number" min="100" max="950" step="50" value="${it.fontWeight||800}"></div>
+        </div>
+      `;
+    }
+
+    if (it.type === "image"){
+      specific = `
+        <label>Image source</label>
+        <input id="isrc" value="${escapeAttr(it.src||"")}">
+        <div class="row">
+          <div><label>Fit</label>
+            <select id="ifit">
+              <option value="cover" ${it.fit==="cover"?"selected":""}>Cover</option>
+              <option value="contain" ${it.fit==="contain"?"selected":""}>Contain</option>
+            </select>
+          </div>
+          <div><label>Radius</label><input id="irad" type="number" min="0" max="80" value="${it.radius ?? 14}"></div>
+        </div>
+        <div class="row">
+          <button id="replaceImg" class="primary" type="button">Replace image</button>
+        </div>
+      `;
+    }
+
+    if (it.type === "button"){
+      specific = `
+        <label>Label</label>
+        <input id="blabel" value="${escapeAttr(it.label||"")}">
+        <label>Link (href)</label>
+        <input id="bhref" value="${escapeAttr(it.href||"#")}">
+        <div class="row">
+          <div><label>BG</label><input id="bbg" type="color" value="${it.bg||"#2563eb"}"></div>
+          <div><label>Text</label><input id="bfg" type="color" value="${it.fg||"#ffffff"}"></div>
+          <div><label>Border</label><input id="bborder" type="color" value="${it.border||"#2563eb"}"></div>
+        </div>
+        <div class="row">
+          <div><label>Radius</label><input id="brad" type="number" min="0" max="200" value="${it.radius ?? 999}"></div>
+          <div><label>Font size</label><input id="bsize" type="number" min="8" max="60" value="${it.fontSize ?? 18}"></div>
+        </div>
+      `;
+    }
+
+    if (it.type === "shape"){
+      specific = `
+        <div class="row">
+          <div><label>Fill</label><input id="sfill" type="text" value="${escapeAttr(it.fill||"rgba(37,99,235,.18)")}"></div>
+          <div><label>Stroke</label><input id="sstroke" type="text" value="${escapeAttr(it.stroke||"rgba(37,99,235,.45)")}"></div>
+        </div>
+        <div class="row">
+          <div><label>Stroke width</label><input id="ssw" type="number" min="0" max="20" value="${it.strokeW ?? 2}"></div>
+          <div><label>Radius</label><input id="srad" type="number" min="0" max="120" value="${it.radius ?? 18}"></div>
+        </div>
+        <div class="small">Tip: fill/stroke can be hex or rgba()</div>
+      `;
+    }
+
+    if (it.type === "line"){
+      specific = `
+        <div class="row">
+          <div><label>Thickness</label><input id="lth" type="number" min="1" max="20" value="${it.thickness ?? 3}"></div>
+          <div><label>Color (rgba/hex)</label><input id="lcol" type="text" value="${escapeAttr(it.color ?? "rgba(17,24,39,.25)")}"></div>
+        </div>
+      `;
+    }
+
+    if (it.type === "iframe"){
+      specific = `
+        <label>Embed URL</label>
+        <input id="fsrc" value="${escapeAttr(it.src||"")}">
+        <div class="small">Tip: YouTube embed URLs look like https://www.youtube.com/embed/VIDEO_ID</div>
+        <div class="row">
+          <div><label>Radius</label><input id="frad" type="number" min="0" max="80" value="${it.radius ?? 14}"></div>
+        </div>
+      `;
+    }
+
+    if (it.type === "bgblock"){
+      specific = `
+        <div class="row">
+          <div><label>Fill</label><input id="bf" type="text" value="${escapeAttr(it.fill||"rgba(37,99,235,.10)")}"></div>
+          <div><label>Border</label><input id="bs" type="text" value="${escapeAttr(it.stroke||"rgba(17,24,39,.10)")}"></div>
+        </div>
+        <div class="row">
+          <div><label>Radius</label><input id="br" type="number" min="0" max="120" value="${it.radius ?? 18}"></div>
+        </div>
+      `;
+    }
+
+    selectedPanel.innerHTML =
+      `<div class="tag" style="display:inline-block; margin-bottom:8px;">selected: ${it.id}</div>`
+      + common + `<div class="divider"></div>` + specific;
+
+    wireSelectedPanel();
+  }
+
+  function wireSelectedPanel(){
+    const it = getSelected();
+    if (!it) return;
+
+    // IMPORTANT: on input we update DOM only (NO full render) so typing stays normal.
+    const num = (id, onInput, onCommit) => {
+      const n = $(id);
+      if (!n) return;
+      n.addEventListener("input", () => onInput(Number(n.value)));
+      n.addEventListener("change", () => { onCommit?.(Number(n.value)); pushHistory(); renderSelectedPanel(); persist(); });
+    };
+    const txt = (id, onInput, onCommit) => {
+      const n = $(id);
+      if (!n) return;
+      n.addEventListener("input", () => onInput(n.value));
+      n.addEventListener("change", () => { onCommit?.(n.value); pushHistory(); renderSelectedPanel(); persist(); });
+    };
+
+    // geometry
+    num("sx",
+      v => { it.x = clamp(snap(v), 0, state.canvas.w - it.w); updateItemDom(it.id); },
+      v => { it.x = clamp(snap(v), 0, state.canvas.w - it.w); updateItemDom(it.id); }
+    );
+    num("sy",
+      v => { it.y = clamp(snap(v), 0, state.canvas.h - it.h); updateItemDom(it.id); },
+      v => { it.y = clamp(snap(v), 0, state.canvas.h - it.h); updateItemDom(it.id); }
+    );
+    num("sw",
+      v => { it.w = clamp(snap(v), 40, state.canvas.w - it.x); updateItemDom(it.id); },
+      v => { it.w = clamp(snap(v), 40, state.canvas.w - it.x); updateItemDom(it.id); }
+    );
+    num("sh",
+      v => { it.h = clamp(snap(v), 30, state.canvas.h - it.y); updateItemDom(it.id); },
+      v => { it.h = clamp(snap(v), 30, state.canvas.h - it.y); updateItemDom(it.id); }
+    );
+    num("sz",
+      v => { it.z = v; updateItemDom(it.id); },
+      v => { it.z = v; updateItemDom(it.id); render(); } // reorder needs a full render
+    );
+
+    $("dup")?.addEventListener("click", duplicateSelected);
+    $("del")?.addEventListener("click", deleteSelected);
+
+    // text
+    if (it.type === "text"){
+      txt("ttext",
+        v => { it.text = v; updateItemDom(it.id); },
+        v => { it.text = v; updateItemDom(it.id); }
+      );
+
+      $("tcolor")?.addEventListener("input", () => { it.color = $("tcolor").value; updateItemDom(it.id); });
+      $("tcolor")?.addEventListener("change", () => { it.color = $("tcolor").value; pushHistory(); renderSelectedPanel(); persist(); });
+
+      $("talign")?.addEventListener("change", () => { it.align = $("talign").value; pushHistory(); updateItemDom(it.id); renderSelectedPanel(); persist(); });
+
+      num("tsize",
+        v => { it.fontSize = clamp(v, 8, 200); updateItemDom(it.id); },
+        v => { it.fontSize = clamp(v, 8, 200); updateItemDom(it.id); }
+      );
+      num("tweight",
+        v => { it.fontWeight = clamp(v, 100, 950); updateItemDom(it.id); },
+        v => { it.fontWeight = clamp(v, 100, 950); updateItemDom(it.id); }
+      );
+    }
+
+    // image
+    if (it.type === "image"){
+      txt("isrc",
+        v => { it.src = v; updateItemDom(it.id); },
+        v => { it.src = v; updateItemDom(it.id); }
+      );
+      $("ifit")?.addEventListener("change", () => { it.fit = $("ifit").value; pushHistory(); updateItemDom(it.id); renderSelectedPanel(); persist(); });
+      num("irad",
+        v => { it.radius = clamp(v, 0, 80); updateItemDom(it.id); },
+        v => { it.radius = clamp(v, 0, 80); updateItemDom(it.id); }
+      );
+      $("replaceImg")?.addEventListener("click", () => {
+        imagePicker.dataset.target = it.id;
+        imagePicker.click();
+      });
+    }
+
+    // button
+    if (it.type === "button"){
+      txt("blabel",
+        v => { it.label = v; updateItemDom(it.id); },
+        v => { it.label = v; updateItemDom(it.id); }
+      );
+      txt("bhref",
+        v => { it.href = v; updateItemDom(it.id); },
+        v => { it.href = v; updateItemDom(it.id); }
+      );
+      $("bbg")?.addEventListener("input", () => { it.bg = $("bbg").value; updateItemDom(it.id); });
+      $("bfg")?.addEventListener("input", () => { it.fg = $("bfg").value; updateItemDom(it.id); });
+      $("bborder")?.addEventListener("input", () => { it.border = $("bborder").value; updateItemDom(it.id); });
+
+      $("bbg")?.addEventListener("change", () => { it.bg = $("bbg").value; pushHistory(); renderSelectedPanel(); persist(); });
+      $("bfg")?.addEventListener("change", () => { it.fg = $("bfg").value; pushHistory(); renderSelectedPanel(); persist(); });
+      $("bborder")?.addEventListener("change", () => { it.border = $("bborder").value; pushHistory(); renderSelectedPanel(); persist(); });
+
+      num("brad",
+        v => { it.radius = clamp(v, 0, 200); updateItemDom(it.id); },
+        v => { it.radius = clamp(v, 0, 200); updateItemDom(it.id); }
+      );
+      num("bsize",
+        v => { it.fontSize = clamp(v, 8, 60); updateItemDom(it.id); },
+        v => { it.fontSize = clamp(v, 8, 60); updateItemDom(it.id); }
+      );
+    }
+
+    // shape
+    if (it.type === "shape"){
+      txt("sfill",
+        v => { it.fill = v; updateItemDom(it.id); },
+        v => { it.fill = v; updateItemDom(it.id); }
+      );
+      txt("sstroke",
+        v => { it.stroke = v; updateItemDom(it.id); },
+        v => { it.stroke = v; updateItemDom(it.id); }
+      );
+      num("ssw",
+        v => { it.strokeW = clamp(v, 0, 20); updateItemDom(it.id); },
+        v => { it.strokeW = clamp(v, 0, 20); updateItemDom(it.id); }
+      );
+      num("srad",
+        v => { it.radius = clamp(v, 0, 120); updateItemDom(it.id); },
+        v => { it.radius = clamp(v, 0, 120); updateItemDom(it.id); }
+      );
+    }
+
+    // line
+    if (it.type === "line"){
+      num("lth",
+        v => { it.thickness = clamp(v, 1, 20); updateItemDom(it.id); },
+        v => { it.thickness = clamp(v, 1, 20); updateItemDom(it.id); }
+      );
+      txt("lcol",
+        v => { it.color = v; updateItemDom(it.id); },
+        v => { it.color = v; updateItemDom(it.id); }
+      );
+    }
+
+    // iframe
+    if (it.type === "iframe"){
+      txt("fsrc",
+        v => { it.src = v; updateItemDom(it.id); },
+        v => { it.src = v; updateItemDom(it.id); }
+      );
+      num("frad",
+        v => { it.radius = clamp(v, 0, 80); updateItemDom(it.id); },
+        v => { it.radius = clamp(v, 0, 80); updateItemDom(it.id); }
+      );
+    }
+
+    // bg block
+    if (it.type === "bgblock"){
+      txt("bf",
+        v => { it.fill = v; updateItemDom(it.id); },
+        v => { it.fill = v; updateItemDom(it.id); }
+      );
+      txt("bs",
+        v => { it.stroke = v; updateItemDom(it.id); },
+        v => { it.stroke = v; updateItemDom(it.id); }
+      );
+      num("br",
+        v => { it.radius = clamp(v, 0, 120); updateItemDom(it.id); },
+        v => { it.radius = clamp(v, 0, 120); updateItemDom(it.id); }
+      );
+    }
+  }
+
+  function syncControls(){
+    $("canvasW").value = state.canvas.w;
+    $("canvasH").value = state.canvas.h;
+    $("bg").value = state.canvas.bg;
+    $("snap").value = state.canvas.snap ? "on" : "off";
+  }
+
+  // ----- Canvas click to deselect -----
+  canvasEl.addEventListener("pointerdown", (e) => {
+    if (e.target === canvasEl){
+      state.selectedId = null;
+      render();
+      persist();
+    }
+  });
+
+  // ----- UI wiring -----
+  $("addHeading").onclick = () => addItem("text", { w: 640, h: 140, text: "Heading", fontSize: 64, fontWeight: 950 });
+  $("addParagraph").onclick = () => addItem("text", { w: 640, h: 160, text: "Paragraph text…", fontSize: 20, fontWeight: 600, color:"#111827" });
+  $("addText").onclick = () => addItem("text");
+  $("addButton").onclick = () => addItem("button");
+  $("addShape").onclick = () => addItem("shape");
+  $("addDivider").onclick = () => addItem("line");
+  $("addBgBlock").onclick = () => addItem("bgblock", { w: 720, h: 360 });
+
+  $("addIcon").onclick = () => {
+    const emoji = prompt("Emoji/icon text?", "✨");
+    if (emoji === null) return;
+    addItem("text", { w: 120, h: 120, text: emoji, fontSize: 88, fontWeight: 900, align:"center" });
+  };
+
+  $("addVideo").onclick = () => {
+    const url = prompt("Paste a YouTube embed URL (or any embed URL):", "https://www.youtube.com/embed/dQw4w9WgXcQ");
+    if (!url) return;
+    addItem("iframe", { src: url, w: 720, h: 420 });
+  };
+
+  $("addImage").onclick = () => {
+    imagePicker.dataset.target = "";
+    imagePicker.click();
+  };
+
+  imagePicker.addEventListener("change", async () => {
+    const file = imagePicker.files?.[0];
+    if (!file) return;
+    const dataUrl = await fileToDataURL(file);
+
+    const target = imagePicker.dataset.target;
+    if (target){
+      const it = state.items.find(i => i.id === target);
+      if (it && it.type === "image"){
+        it.src = dataUrl;
+        pushHistory();
+        updateItemDom(it.id);
+        renderSelectedPanel();
+        persist();
+      }
+    } else {
+      addItem("image", { src: dataUrl });
+    }
+
+    imagePicker.value = "";
+    imagePicker.dataset.target = "";
+  });
+
+  $("bringFront").onclick = bringFront;
+  $("sendBack").onclick = sendBack;
+
+  $("canvasW").onchange = () => { state.canvas.w = Number($("canvasW").value); pushHistory(); render(); };
+  $("canvasH").onchange = () => { state.canvas.h = Number($("canvasH").value); pushHistory(); render(); };
+  $("bg").oninput = () => { state.canvas.bg = $("bg").value; render(); };
+  $("bg").onchange = () => { state.canvas.bg = $("bg").value; pushHistory(); render(); };
+  $("snap").onchange = () => { state.canvas.snap = $("snap").value === "on"; pushHistory(); render(); };
+
+  $("btnUndo").onclick = () => applyHistory(-1);
+  $("btnRedo").onclick = () => applyHistory(+1);
+
+  // keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    const isMac = navigator.platform.toLowerCase().includes("mac");
+    const mod = isMac ? e.metaKey : e.ctrlKey;
+
+    if (e.key === "Delete" || e.key === "Backspace"){
+      if (document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+      deleteSelected();
+    }
+    if (mod && e.key.toLowerCase() === "d"){
+      e.preventDefault();
+      duplicateSelected();
+    }
+    if (mod && e.key.toLowerCase() === "z" && !e.shiftKey){
+      e.preventDefault(); applyHistory(-1);
+    }
+    if (mod && e.key.toLowerCase() === "z" && e.shiftKey){
+      e.preventDefault(); applyHistory(+1);
+    }
+  });
+
+  $("btnExport").onclick = () => {
+    const html = exportHtml();
+    download("freeform-export.html", html);
+  };
+
+  $("btnReset").onclick = () => {
+    if (!confirm("Reset everything?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  };
+
+  // ----- Export -----
+  function escapeHtml(s=""){
+    return String(s)
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+  function escapeAttr(s=""){ return escapeHtml(s).replaceAll("\n","&#10;"); }
+
+  function exportHtml(){
+    const C = state.canvas;
+    const items = [...state.items].sort((a,b)=>(a.z||0)-(b.z||0));
+
+    const htmlItems = items.map(it => {
+      const baseStyle = `position:absolute;left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;z-index:${it.z||0};`;
+      if (it.type === "image"){
+        return `<div style="${baseStyle}padding:0;">
+  <img src="${escapeAttr(it.src||"")}" alt="" style="width:100%;height:100%;object-fit:${escapeAttr(it.fit||"cover")};border-radius:${it.radius??14}px;border:1px solid rgba(0,0,0,.10);display:block;">
+</div>`;
+      }
+      if (it.type === "text"){
+        return `<div style="${baseStyle}padding:8px;">
+  <div style="width:100%;height:100%;color:${escapeAttr(it.color||"#0b1220")};font-size:${it.fontSize||34}px;font-weight:${it.fontWeight||800};text-align:${escapeAttr(it.align||"left")};line-height:1.15;white-space:pre-wrap;overflow:hidden;">${escapeHtml(it.text||"")}</div>
+</div>`;
+      }
+      if (it.type === "button"){
+        const r = it.radius ?? 999;
+        return `<div style="${baseStyle}padding:0;">
+  <a href="${escapeAttr(it.href||"#")}" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:${r}px;border:2px solid ${escapeAttr(it.border||"#2563eb")};background:${escapeAttr(it.bg||"#2563eb")};color:${escapeAttr(it.fg||"#fff")};font-weight:900;font-size:${it.fontSize??18}px;text-decoration:none;">${escapeHtml(it.label||"Button")}</a>
+</div>`;
+      }
+      if (it.type === "shape"){
+        return `<div style="${baseStyle}padding:0;">
+  <div style="width:100%;height:100%;border-radius:${it.radius??18}px;background:${escapeAttr(it.fill||"rgba(37,99,235,.18)")};border:${it.strokeW??2}px solid ${escapeAttr(it.stroke||"rgba(37,99,235,.45)")};"></div>
+</div>`;
+      }
+      if (it.type === "line"){
+        return `<div style="${baseStyle}padding:0;">
+  <div style="width:100%;height:100%;border-top:${it.thickness??3}px solid ${escapeAttr(it.color||"rgba(17,24,39,.25)")};transform: translateY(50%);"></div>
+</div>`;
+      }
+      if (it.type === "iframe"){
+        return `<div style="${baseStyle}padding:0;">
+  <iframe src="${escapeAttr(it.src||"")}" style="width:100%;height:100%;border:0;border-radius:${it.radius??14}px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>`;
+      }
+      if (it.type === "bgblock"){
+        return `<div style="${baseStyle}padding:0;">
+  <div style="width:100%;height:100%;border-radius:${it.radius??18}px;background:${escapeAttr(it.fill||"rgba(37,99,235,.10)")};border:1px solid ${escapeAttr(it.stroke||"rgba(17,24,39,.10)")};"></div>
+</div>`;
+      }
+      return "";
+    }).join("\n");
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Exported Freeform Page</title>
+<style>
+  body{margin:0;background:#0b0d12;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+  .wrap{display:flex;justify-content:center;padding:24px}
+  .canvas{position:relative;width:${C.w}px;height:${C.h}px;background:${C.bg};border-radius:18px;box-shadow:0 18px 70px rgba(0,0,0,.45);overflow:hidden}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="canvas">
+${htmlItems}
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  function download(filename, text){
+    const blob = new Blob([text], {type:"text/html"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // ----- Init -----
+  const loaded = load();
+  if (!loaded){
+    addItem("text", { x: 80, y: 70, w: 720, h: 140, text: "Your Title", fontSize: 64, fontWeight: 950 });
+    addItem("text", { x: 80, y: 220, w: 720, h: 140, text: "Now you can type normally.\nMove + resize everything.", fontSize: 22, fontWeight: 650, color:"#111827" });
+    addItem("button", { x: 80, y: 380, w: 240, h: 70, label:"Get Started", href:"#", bg:"#2563eb" });
+    addItem("bgblock", { x: 860, y: 80, w: 200, h: 200, fill:"rgba(37,99,235,.16)", stroke:"rgba(17,24,39,.12)" });
+    state.selectedId = null;
+    pushHistory();
+  } else {
+    updateUndoRedo();
+    render();
+  }
+
+  // Also render once if loaded state didn’t trigger above
+  if (loaded) render();
+
+})();
+</script>
+</body>
+</html>
